@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAS3R — открытие кейсов</title>
+<style>
+  :root{
+    --bg:#0b0e13; --bg2:#12161f; --panel:#161b26; --panel2:#1c2230;
+    --line:#252c3b; --txt:#e7ecf5; --muted:#8a94a8;
+    --accent:#22e06a; --accent2:#12b455; --gold:#f0a500;
+    --radius:14px;
+    font-family:"Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(34,224,106,.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(155,89,208,.10), transparent 55%),
+      var(--bg);
+    color:var(--txt); min-height:100%; -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  img{user-select:none;-webkit-user-drag:none}
+
+  /* HEADER */
+  header{
+    position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:26px;
+    padding:0 28px;height:72px;background:rgba(11,14,19,.86);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-weight:800;font-size:24px;letter-spacing:1px;user-select:none;
+    background:linear-gradient(90deg,var(--accent),#8affc1);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .logo b{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+  nav{display:flex;gap:6px}
+  nav button{padding:9px 16px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px;transition:.15s}
+  nav button:hover{color:var(--txt);background:var(--panel2)}
+  nav button.active{color:var(--txt);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+  .spacer{flex:1}
+  .wallet{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 8px 7px 14px}
+  .wallet .coin{width:20px;height:20px}
+  .wallet .val{font-weight:700;font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+  .plus{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:22px;font-weight:800;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));color:#04140a;
+    box-shadow:0 0 0 1px rgba(34,224,106,.5), 0 6px 18px rgba(34,224,106,.35);
+    transition:.15s;
+  }
+  .plus:hover{transform:translateY(-1px);filter:brightness(1.08)}
+  .plus:active{transform:scale(.94)}
+
+  main{max-width:1180px;margin:0 auto;padding:34px 24px 90px}
+  .page{display:none;animation:fade .25s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .head{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+  .head h1{font-size:28px;font-weight:800;letter-spacing:.3px}
+  .head p{color:var(--muted);font-size:14px;margin-top:6px;max-width:640px}
+
+  /* CASES GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+  .case{
+    background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;transition:.18s;position:relative;cursor:pointer;
+  }
+  .case:hover{transform:translateY(-4px);border-color:#33405a;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .case .cover{height:178px;display:grid;place-items:center;position:relative;font-size:70px;overflow:hidden}
+  .case .cover::after{content:"";position:absolute;inset:0;background:radial-gradient(150px 90px at 50% 120%, rgba(255,255,255,.14), transparent 70%);pointer-events:none}
+  .case .cover .cover-img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55));transition:transform .25s}
+  .case:hover .cover .cover-img{transform:scale(1.05) rotate(-1.5deg)}
+  .case .cover .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);transition:.5s;pointer-events:none}
+  .case:hover .cover .shine{transform:translateX(120%)}
+  .case .body{padding:16px}
+  .case .name{font-weight:700;font-size:16px;margin-bottom:4px}
+  .case .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .case .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .price{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--gold);font-size:15px}
+  .price .coin{width:16px;height:16px}
+  .open-btn{
+    padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));color:#04140a;
+    box-shadow:0 6px 16px rgba(34,224,106,.3);transition:.15s;
+  }
+  .open-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .open-btn:active{transform:scale(.96)}
+  .open-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+  /* INVENTORY */
+  .inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .inv-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;text-align:center;position:relative;overflow:hidden;transition:.15s}
+  .inv-item.selectable{cursor:pointer}
+  .inv-item.selectable:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .inv-item .bar{position:absolute;left:0;right:0;bottom:0;height:3px}
+  .inv-item .pic{height:86px;display:grid;place-items:center;margin-bottom:8px}
+  .inv-item .pic img{max-width:100%;max-height:86px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+  .inv-item .pic .emoji{font-size:48px;line-height:1}
+  .inv-item .nm{font-weight:600;font-size:13.5px;line-height:1.25}
+  .inv-item .rr{font-size:11.5px;margin-top:5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .inv-item .vv{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--gold);font-weight:700;font-size:12.5px;margin-top:6px}
+  .inv-item .vv .coin{width:13px;height:13px}
+  .sell-btn{
+    width:100%;margin-top:11px;padding:8px 10px;border-radius:9px;font-weight:700;font-size:12px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);transition:.15s;
+  }
+  .sell-btn:hover{color:var(--gold);border-color:rgba(240,165,0,.5);background:rgba(240,165,0,.08)}
+  .sell-btn:active{transform:scale(.97)}
+  .empty{color:var(--muted);text-align:center;padding:70px 0;font-size:15px}
+
+  /* CASE DETAIL */
+  .back-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:13px;margin-bottom:20px;transition:.15s}
+  .back-btn:hover{color:var(--txt);border-color:#33405a}
+  .case-hero{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:28px}
+  .hero-cover{height:210px;border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden}
+  .hero-cover img{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+  .hero-body h1{font-size:28px;font-weight:800;margin-bottom:6px}
+  .hero-body p{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .hero-price{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:800;font-size:22px;margin-bottom:18px}
+  .hero-price .coin{width:22px;height:22px}
+  .hero-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .qty-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mini-label{color:var(--muted);font-weight:700;font-size:12.5px}
+  .qty-seg button{min-width:38px;padding:8px 10px}
+  .drops-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .drops-head h2{font-size:19px;font-weight:800}
+  .drops-head span{color:var(--muted);font-size:12.5px}
+  .drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .drop{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:12px;padding:10px 12px}
+  .drop .pic{width:76px;height:58px;flex:0 0 76px;display:grid;place-items:center}
+  .drop .pic img{max-width:100%;max-height:58px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
+  .drop .pic .emoji{font-size:34px}
+  .drop .dn{font-weight:600;font-size:13px;line-height:1.2}
+  .drop .dr{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+  .drop .dv{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:12px;font-weight:700;margin-top:3px}
+  .drop .dv .coin{width:12px;height:12px}
+  .drop .ch{margin-left:auto;text-align:right;flex:0 0 auto}
+  .drop .ch b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+  .drop .ch small{font-size:10px;color:var(--muted)}
+
+  /* MODAL */
+  .modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(4,6,10,.72);backdrop-filter:blur(6px);padding:20px}
+  .modal.open{display:grid;animation:fade .2s}
+  .dialog{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:24px;width:min(440px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;max-height:88vh;overflow:auto}
+  .dialog h2{font-size:20px;font-weight:800;margin-bottom:4px}
+  .dialog .hint{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .dialog .hint b{color:var(--accent);font-weight:800}
+  .close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:9px;background:var(--panel2);color:var(--muted);display:grid;place-items:center;font-size:18px;z-index:2}
+  .close:hover{color:var(--txt)}
+
+  /* CLICKER */
+  .arena{
+    position:relative;height:320px;border-radius:14px;overflow:hidden;
+    background:radial-gradient(300px 200px at 50% 0%, rgba(34,224,106,.14), transparent 70%), var(--bg);
+    border:1px solid var(--line);
+    user-select:none;-webkit-user-select:none;
+  }
+  .arena .grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px}
+  .clickbtn{
+    position:absolute;left:10px;top:10px;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:34px;
+    background:linear-gradient(180deg,#222b3c,#141a25);border:2px solid var(--accent);
+    box-shadow:0 0 24px rgba(34,224,106,.5), inset 0 0 14px rgba(34,224,106,.25);
+    transition:transform .09s ease;
+    will-change:left,top;
+    touch-action:none;
+  }
+  .clickbtn:active{transform:scale(.9)}
+  .arena .score{position:absolute;left:14px;top:12px;font-weight:800;font-size:15px;color:var(--accent);pointer-events:none}
+  .arena .score span{color:var(--txt)}
+  .gain{position:absolute;font-weight:800;color:var(--accent);pointer-events:none;font-size:18px;animation:rise .8s forwards}
+  @keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+  .clicker-actions{display:flex;gap:10px;margin-top:14px}
+  .clicker-actions .btn{flex:1}
+  .tap-current{background:rgba(34,224,106,.08);border:1px solid rgba(34,224,106,.25);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--muted);margin-bottom:14px}
+  .tap-current b{color:var(--accent);font-weight:800}
+  .shop-dialog{width:min(520px,94vw)}
+  .shop-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+  .shop-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);transition:.15s}
+  .shop-item.owned{border-color:rgba(34,224,106,.4);background:rgba(34,224,106,.06)}
+  .shop-item.next{border-color:rgba(240,165,0,.45);box-shadow:0 0 18px rgba(240,165,0,.08)}
+  .shop-item.locked{opacity:.45}
+  .shop-item .lvl{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--panel2);color:var(--muted);font-size:15px}
+  .shop-item.owned .lvl{background:rgba(34,224,106,.15);color:var(--accent)}
+  .shop-item.next .lvl{background:rgba(240,165,0,.12);color:var(--gold)}
+  .shop-item .si-main{flex:1;min-width:0}
+  .shop-item .si-title{font-weight:700;font-size:13.5px}
+  .shop-item .si-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .shop-item .si-sub b{color:var(--accent);font-weight:800}
+  .shop-item .buy{white-space:nowrap;padding:9px 14px;border-radius:9px;font-weight:800;font-size:12.5px;background:linear-gradient(180deg,#f2f5fa,#b9c3d4);color:#0a0d12;display:flex;align-items:center;gap:5px}
+  .shop-item .buy .coin{width:13px;height:13px}
+  .shop-item .buy:disabled{opacity:.35;cursor:not-allowed}
+  .shop-item .own-tag{font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}
+  .shop-item .lock-tag{font-size:13px;color:var(--muted);white-space:nowrap}
+
+  /* CASE OPENING OVERLAY */
+  .opener{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,6,10,.9);backdrop-filter:blur(8px);padding:20px}
+  .opener.open{display:flex;animation:fade .25s}
+  .opener h2{font-weight:800;font-size:22px;margin-bottom:22px;letter-spacing:.4px;text-align:center}
+  .roulette{position:relative;width:min(820px,94vw);height:170px;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .roulette::before,.roulette::after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:3;pointer-events:none}
+  .roulette::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+  .roulette::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+  .marker{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--accent);z-index:4;transform:translateX(-1px);box-shadow:0 0 14px var(--accent)}
+  .marker::before{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--accent)}
+  .marker::after{content:"";position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--accent)}
+  .strip{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 10px;will-change:transform}
+  .slot{width:130px;height:130px;flex:0 0 130px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--rar);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;overflow:hidden}
+  .slot .pic{height:74px;display:grid;place-items:center}
+  .slot .pic img{max-width:112px;max-height:74px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+  .slot .pic .emoji{font-size:44px;line-height:1}
+  .slot .nm{font-size:10.5px;color:var(--muted);max-width:112px;text-align:center;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .result{margin-top:26px;display:none;flex-direction:column;align-items:center;gap:14px;animation:fade .3s}
+  .result.show{display:flex}
+  .result .card{width:210px;padding:18px 22px 22px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--rar);text-align:center;box-shadow:0 0 40px -6px var(--rar)}
+  .result .card .pic{height:104px;display:grid;place-items:center}
+  .result .card .pic img{max-width:100%;max-height:104px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+  .result .card .pic .emoji{font-size:68px}
+  .result .card .nm{font-weight:700;margin-top:8px}
+  .result .card .rr{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
+  .result .card .vv{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--gold);font-weight:700;font-size:13px;margin-top:6px}
+  .result .card .vv .coin{width:14px;height:14px}
+  .result .row{display:flex;gap:12px}
+
+  /* MULTI OPEN */
+  .multi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:min(1000px,94vw);max-height:62vh;overflow:auto;padding:4px}
+  .multi-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--rc,#252c3b);border-radius:12px;padding:12px 8px;text-align:center;min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:border-color .2s}
+  .multi-card .pic{height:78px;display:grid;place-items:center;width:100%}
+  .multi-card .pic img{max-width:100%;max-height:78px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+  .multi-card .pic .emoji{font-size:52px}
+  .multi-card .nm{font-size:11.5px;font-weight:600;line-height:1.2;min-height:27px;display:flex;align-items:center;justify-content:center}
+  .multi-card .rr{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+  .multi-card .vv{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:11.5px;font-weight:700}
+  .multi-card .vv .coin{width:11px;height:11px}
+  .multi-card.reveal{animation:pop .38s ease}
+  @keyframes pop{0%{transform:scale(.82);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+  .multi-sum{display:flex;align-items:center;gap:8px;margin-top:18px;font-weight:800;font-size:17px;color:var(--gold);min-height:24px}
+  .multi-sum .coin{width:18px;height:18px}
+  .btn{padding:11px 22px;border-radius:10px;font-weight:700;font-size:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);transition:.15s}
+  .btn:hover{border-color:#33405a;transform:translateY(-1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.green{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#04140a;border:none;box-shadow:0 6px 16px rgba(34,224,106,.3)}
+
+  /* UPGRADER */
+  .upg-layout{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:18px}
+  .slot-box{text-align:center;min-width:0}
+  .slot-box .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.7px;font-weight:800;margin-bottom:12px}
+  .islot{height:206px;border-radius:14px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:.15s;background:var(--bg);padding:12px;overflow:hidden}
+  .islot:hover{border-color:var(--accent)}
+  .islot.filled{border-style:solid;cursor:default}
+  .islot .pic{height:104px;display:grid;place-items:center}
+  .islot .pic img{max-width:100%;max-height:104px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5))}
+  .islot .pic .emoji{font-size:64px;line-height:1}
+  .islot .nm{font-weight:700;font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .islot .val{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:800;font-size:14px}
+  .islot .val .coin{width:15px;height:15px}
+  .islot .ph{color:var(--muted);font-size:13px;text-align:center}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center}
+  .gauge{width:200px;height:200px;border-radius:50%;position:relative;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+  .gauge .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg, rgba(34,224,106,.55) 0 0%, rgba(226,60,90,.5) 0% 100%)}
+  .gauge .hole{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--panel2),var(--bg2));border:1px solid var(--line)}
+  .gauge .needle{position:absolute;left:50%;bottom:50%;width:3px;height:86px;margin-left:-1.5px;background:linear-gradient(180deg,var(--txt),rgba(231,236,245,.12));border-radius:3px;transform-origin:bottom center;z-index:3;transform:rotate(0deg)}
+  .gauge .hub{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--panel2);border:2px solid var(--muted);z-index:4}
+  .gauge .ptxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;padding-top:64px;pointer-events:none}
+  .gauge .pct{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+  .gauge .plab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:2px}
+  .gauge.win{animation:pulseWin .9s}
+  .gauge.lose{animation:pulseLose .9s}
+  @keyframes pulseWin{0%{filter:drop-shadow(0 0 0 rgba(34,224,106,0))}50%{filter:drop-shadow(0 0 40px rgba(34,224,106,.95))}100%{filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}}
+  @keyframes pulseLose{0%{filter:drop-shadow(0 0 0 rgba(226,60,90,0))}50%{filter:drop-shadow(0 0 40px rgba(226,60,90,.95))}100%{filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}}
+  .upg-controls{display:flex;flex-direction:column;gap:14px}
+  .mult-row{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .mult-row .mtext{font-weight:800;font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--accent),#e23c5a);outline:none;flex:1;width:100%}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer;box-shadow:0 0 12px rgba(34,224,106,.5)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer}
+  input[type=range]:disabled{opacity:.5}
+  #spinBtn{transition:.15s}
+  #spinBtn:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+  .seg button{padding:7px 14px;border-radius:7px;font-weight:700;font-size:12.5px;color:var(--muted);transition:.15s}
+  .seg button:hover{color:var(--txt)}
+  .seg button.active{background:var(--panel2);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(34,224,106,.35)}
+
+  /* ===== UPGRADE 2.0 ===== */
+  .upg-title{text-align:center;font-size:24px;letter-spacing:1px;text-transform:uppercase;font-weight:800;margin-bottom:10px}
+  .upg-icons{display:flex;gap:8px;margin-bottom:14px}
+  .upg-icons button{width:38px;height:38px;border-radius:50%;background:rgba(22,27,38,.7);border:1px solid var(--line);display:grid;place-items:center;font-size:17px;color:var(--muted);transition:.15s}
+  .upg-icons button:hover{color:var(--txt);border-color:#33405a}
+  .upg-icons button.on{color:var(--gold);border-color:rgba(240,165,0,.55);box-shadow:0 0 14px rgba(240,165,0,.15)}
+
+  .upg-main{display:grid;grid-template-columns:1fr 300px 1fr;gap:18px;align-items:stretch}
+  .upg-panel{position:relative;background:linear-gradient(180deg,rgba(22,27,38,.88),rgba(10,13,18,.92));border:1px solid var(--line);border-radius:14px;min-height:316px;padding:50px 14px 16px;overflow:hidden}
+  .upg-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(260px 170px at 50% 48%,rgba(255,255,255,.035),transparent 72%);pointer-events:none}
+  .panel-title{position:absolute;top:0;left:0;right:0;padding:13px 14px;text-align:center;font-size:13px;font-weight:700;color:#cfd7e6;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(255,255,255,.03)}
+  .panel-body{position:relative;z-index:1;min-height:238px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .panel-ph{color:var(--muted);font-size:13px;text-align:center;max-width:230px;line-height:1.5}
+  .stake-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  .stake-cell{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;min-width:0}
+  .stake-cell img{height:50px;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+  .stake-cell .sc-val{font-size:10.5px;color:var(--gold);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stake-total{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--gold);font-size:14px}
+  .stake-total .coin{width:15px;height:15px}
+  .stake-total small{color:var(--accent);font-weight:700;font-size:11px}
+  .target-card{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+  .target-card .pic{height:118px;display:grid;place-items:center;width:100%}
+  .target-card .pic img{max-width:100%;max-height:118px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+  .target-card .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .target-card .rr{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+  .target-card .val{display:flex;gap:5px;align-items:center;color:var(--gold);font-weight:800;font-size:14px}
+  .target-card .val .coin{width:14px;height:14px}
+
+  /* gauge v2 */
+  .gauge-wrap2{display:grid;place-items:center}
+  .gauge2{--nd:#22e06a;width:280px;height:280px;border-radius:50%;position:relative;filter:drop-shadow(0 12px 34px rgba(0,0,0,.55))}
+  .gauge2 .ticks{display:none;position:absolute;inset:-12px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.22) 0 1deg,transparent 1deg 6deg);-webkit-mask:radial-gradient(circle,transparent 0 70%,#000 71%);mask:radial-gradient(circle,transparent 0 70%,#000 71%)}
+  .gauge2.v2 .ticks{display:block}
+  .gauge2 .ring{position:absolute;inset:10px;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,224,106,.6) 0 0%,rgba(226,60,90,.5) 0% 100%)}
+  .gauge2.v1 .ring{inset:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .gauge2 .hole{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--panel2),var(--bg2));border:1px solid var(--line)}
+  .gauge2.v1 .hole{inset:26px}
+  .gauge2 .dice-bg{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:74px;opacity:.1;z-index:1;pointer-events:none;filter:grayscale(1)}
+  .gauge2.v2 .dice-bg{display:flex}
+  .gauge2 .needle{position:absolute;left:50%;bottom:50%;width:4px;height:112px;margin-left:-2px;background:linear-gradient(180deg,var(--nd),rgba(231,236,245,.08));border-radius:3px;transform-origin:bottom center;z-index:3;transform:rotate(0deg)}
+  .gauge2 .needle::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--nd);filter:drop-shadow(0 0 6px var(--nd))}
+  .gauge2 .hub{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--panel2);border:2px solid var(--nd);z-index:4;box-shadow:0 0 10px rgba(0,0,0,.5)}
+  .gauge2 .ptxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;padding-top:70px;pointer-events:none}
+  .gauge2 .pct{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .gauge2 .plab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:2px}
+  .gauge2 .lbl{position:absolute;font-size:11px;color:var(--muted);font-weight:700;z-index:2}
+  .gauge2 .l0{bottom:2px;left:50%;transform:translateX(-50%)}
+  .gauge2 .l50{top:50%;right:-4px;transform:translateY(-50%)}
+  .gauge2 .l100{top:0;left:50%;transform:translateX(-50%)}
+  .gauge2.win{animation:pulseWin .9s}
+  .gauge2.lose{animation:pulseLose .9s}
+
+  /* action bar */
+  .upg-action{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;margin:20px 0 22px}
+  .bal-box{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .bal-box .bl{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;line-height:1.2}
+  .bal-box input[type=range]{min-width:60px}
+  .bal-box .bval{font-size:12px;font-weight:800;color:var(--gold);min-width:64px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .spin2{
+    padding:16px 38px;border-radius:12px;font-weight:800;font-size:17px;letter-spacing:1px;text-transform:uppercase;
+    color:#0a0d12;background:linear-gradient(180deg,#f2f5fa,#b9c3d4);
+    box-shadow:0 10px 26px rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.5);
+    display:flex;align-items:center;gap:10px;transition:.15s;white-space:nowrap;
+  }
+  .spin2:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .spin2:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .spin2 .chev{font-size:15px;letter-spacing:-1px}
+  .quick{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .quick button{min-width:46px;padding:10px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:12.5px;color:var(--muted);transition:.15s}
+  .quick button:hover{color:var(--txt);border-color:#33405a}
+  .quick button:active{transform:scale(.96)}
+
+  /* lists */
+  .upg-lists{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .list-box{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:260px}
+  .list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px;color:#cfd7e6;flex-wrap:wrap}
+  .filters2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .filters2 input{width:64px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:12px;outline:none}
+  .filters2 input#catSearch{width:126px}
+  .filters2 input:focus{border-color:var(--accent)}
+  .plist,.clist{padding:10px;overflow:auto;max-height:336px;display:flex;flex-direction:column;gap:6px}
+  .pitem{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid transparent;border-left:3px solid var(--rc,#252c3b);cursor:pointer;transition:.12s}
+  .pitem:hover{background:rgba(255,255,255,.045)}
+  .pitem.selected{border-color:rgba(34,224,106,.55);border-left-color:var(--accent);background:rgba(34,224,106,.08)}
+  .pitem .pic{width:60px;height:42px;flex:0 0 60px;display:grid;place-items:center}
+  .pitem .pic img{max-width:100%;max-height:42px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+  .pitem .pic .emoji{font-size:26px}
+  .pitem .pi-nm{font-size:12.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pitem .pi-sub{font-size:10.5px;margin-top:2px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .pitem .pi-val{margin-left:auto;color:var(--gold);font-weight:800;font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+  .pitem .pi-val .coin{width:11px;height:11px}
+  .list-empty{padding:38px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ===== SETTINGS MODAL ===== */
+  .settings-dialog{width:min(720px,94vw);max-height:90vh;overflow:auto}
+  .settings-dialog h2{font-size:22px;margin-bottom:18px}
+  .set-section{padding:16px 0;border-bottom:1px solid var(--line)}
+  .set-section:first-of-type{padding-top:0}
+  .set-section h3{font-size:16px;font-weight:800;margin-bottom:4px}
+  .set-section > p{color:var(--muted);font-size:12.5px;margin-bottom:12px;line-height:1.45}
+  .opt{display:flex;align-items:flex-start;gap:12px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:.12s}
+  .opt:hover{background:rgba(255,255,255,.03)}
+  .opt input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);margin-top:2px;flex:0 0 18px;position:relative;cursor:pointer;transition:.15s}
+  .opt input:checked{border-color:var(--accent)}
+  .opt input:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+  .opt b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
+  .opt span{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+  .opt.disabled{opacity:.4;pointer-events:none}
+  .needle-row{display:flex;gap:18px;align-items:flex-end;padding:4px 10px 0;flex-wrap:wrap}
+  .needle-opt{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+  .needle-opt input{position:absolute;opacity:0;pointer-events:none}
+  .arm{width:22px;height:40px;position:relative;display:block;transition:.15s}
+  .arm::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--c)}
+  .arm::after{content:"";position:absolute;top:11px;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:linear-gradient(180deg,var(--c),rgba(255,255,255,.05));border-radius:2px}
+  .needle-opt .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);position:relative}
+  .needle-opt input:checked + .arm{transform:scale(1.12);filter:drop-shadow(0 0 8px var(--c))}
+  .needle-opt input:checked ~ .dot{border-color:var(--accent)}
+  .needle-opt input:checked ~ .dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--accent)}
+  .quick-edit{display:flex;gap:18px;flex-wrap:wrap}
+  .qe-group{flex:1;min-width:220px}
+  .qe-group .qe-title{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .qe-fields{display:flex;gap:8px}
+  .qe-field{display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+  .qe-field span{color:var(--muted);font-size:13px;font-weight:700}
+  .qe-field input{width:42px;background:none;border:none;outline:none;color:var(--txt);font-family:inherit;font-weight:700;font-size:13px;text-align:center}
+  .settings-save{width:100%;margin-top:18px;padding:14px;font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+  .settings-note{font-size:12px;color:var(--gold);opacity:.9;margin-top:6px;padding:0 10px}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:12px 20px;border-radius:12px;font-weight:600;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}  .toast.show{opacity:1;transform:translate(-50%,-6px)}
+  .coin{display:inline-block}
+
+  @media (max-width:860px){
+    header{gap:12px;padding:10px 14px;height:auto;flex-wrap:wrap}
+    nav{order:3;width:100%;justify-content:center}
+    .upg-layout{grid-template-columns:1fr;gap:18px;padding:20px}
+    .gauge-wrap{order:-1}
+    .gauge{width:170px;height:170px}
+    .gauge .needle{height:72px}
+    main{padding:22px 14px 70px}
+    .head h1{font-size:24px}
+    .case-hero{grid-template-columns:1fr;gap:16px;padding:18px}
+    .hero-cover{height:170px}
+    .multi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .upg-main{grid-template-columns:1fr;gap:14px}
+    .upg-panel{min-height:230px;padding:46px 12px 14px}
+    .gauge2{width:230px;height:230px}
+    .gauge2 .needle{height:92px}
+    .gauge2 .ptxt{padding-top:58px}
+    .upg-action{grid-template-columns:1fr;gap:12px}
+    .quick{justify-content:flex-start}
+    .upg-lists{grid-template-columns:1fr}
+    .upg-title{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CAS<b>3</b>R</div>
+  <nav>
+    <button class="active" data-page="cases">Кейсы</button>
+    <button data-page="upgrade">Апгрейд</button>
+    <button data-page="inventory">Инвентарь</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="wallet">
+    <svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f0a500"/><circle cx="12" cy="12" r="7" fill="#ffcc4d"/><text x="12" y="16" font-size="10" font-weight="700" text-anchor="middle" fill="#8f6200">C</text></svg>
+    <div class="val" id="balance">5 000</div>
+    <button class="plus" id="openClicker" title="Заработать">+</button>
+  </div>
+</header>
+
+<main>
+  <section class="page active" id="page-cases">
+    <div class="head">
+      <div>
+        <h1>Кейсы</h1>
+        <p>Открой кейс и забери предмет. У каждого кейса свой пул скинов и свои шансы.</p>
+      </div>
+    </div>
+    <div class="grid" id="cases"></div>
+  </section>
+
+  <section class="page" id="page-inventory">
+    <div class="head">
+      <div>
+        <h1>Инвентарь</h1>
+        <p>Всё, что ты выбил. Хранится локально в браузере. Предметы можно пустить в апгрейд.</p>
+      </div>
+    </div>
+    <div class="inv" id="inventory"></div>
+    <div class="empty" id="invEmpty">Пока пусто — открой первый кейс 🎁</div>
+  </section>
+
+  <section class="page" id="page-case">
+    <button class="back-btn" id="backToCases">← Все кейсы</button>
+    <div class="case-hero">
+      <div class="hero-cover" id="heroCover"></div>
+      <div class="hero-body">
+        <h1 id="heroName">Кейс</h1>
+        <p id="heroSub"></p>
+        <div class="hero-price"><span id="heroPrice"></span></div>
+        <div class="hero-controls">
+          <div class="qty-wrap">
+            <span class="mini-label">Кейсов сразу</span>
+            <div class="seg qty-seg" id="qtySeg">
+              <button data-qty="1">1</button>
+              <button data-qty="2">2</button>
+              <button data-qty="3">3</button>
+              <button data-qty="4">4</button>
+              <button data-qty="5">5</button>
+            </div>
+          </div>
+          <button class="btn green" id="openCaseBtn">Открыть</button>
+        </div>
+      </div>
+    </div>
+    <div class="drops-head">
+      <h2>Возможный дроп</h2>
+      <span id="dropsHint"></span>
+    </div>
+    <div class="drops" id="caseDrops"></div>
+  </section>
+
+  <section class="page" id="page-upgrade">
+    <h1 class="upg-title">Модернизация оружия 2.0</h1>
+    <div class="upg-icons">
+      <button id="upgInfo" title="Как это работает">ℹ</button>
+      <button id="upgGear" title="Настройки">⚙</button>
+      <button id="upgSound" title="Звук">🔊</button>
+      <button id="upgInstant" title="Мгновенная прокрутка">⚡</button>
+    </div>
+
+    <div class="upg-main">
+      <div class="upg-panel">
+        <div class="panel-title">Выберите до 6 предметов на апгрейд</div>
+        <div class="panel-body" id="stakeBody"></div>
+      </div>
+
+      <div class="gauge-wrap2">
+        <div class="gauge2 v2" id="gauge">
+          <div class="ticks"></div>
+          <div class="ring" id="gaugeRing"></div>
+          <div class="hole"></div>
+          <div class="dice-bg">🎲</div>
+          <div class="needle" id="needle"></div>
+          <div class="hub"></div>
+          <div class="lbl l100">100%</div>
+          <div class="lbl l50">50%</div>
+          <div class="lbl l0">0%</div>
+          <div class="ptxt"><div class="pct" id="chanceText">—</div><div class="plab">шанс</div></div>
+        </div>
+      </div>
+
+      <div class="upg-panel">
+        <div class="panel-title">Выберите оружие, которое хотите получить</div>
+        <div class="panel-body" id="targetBody"></div>
+      </div>
+    </div>
+
+    <div class="upg-action">
+      <div class="bal-box">
+        <div class="bl">Добавить<br>баланс</div>
+        <input type="range" id="addBal" min="0" max="0" step="1" value="0" disabled>
+        <div class="bval" id="addBalVal">0</div>
+      </div>
+      <button class="spin2" id="spinBtn" disabled><span class="chev">⇈</span> Прокать</button>
+      <div class="quick" id="quickBar"></div>
+    </div>
+
+    <div class="upg-lists">
+      <div class="list-box">
+        <div class="list-head"><span>Мои предметы (<span id="invCount">0</span> шт)</span></div>
+        <div class="plist" id="myItems"></div>
+        <div class="list-empty" id="myEmpty">Инвентарь пуст — открой кейс 🎁</div>
+      </div>
+      <div class="list-box">
+        <div class="list-head">
+          <span>Выберите предмет</span>
+          <div class="filters2">
+            <input id="catSearch" placeholder="Поиск">
+            <input id="catMin" type="number" placeholder="От">
+            <input id="catMax" type="number" placeholder="До">
+          </div>
+        </div>
+        <div class="clist" id="catalog"></div>
+        <div class="list-empty" id="catEmpty" style="display:none">Ничего не найдено</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CLICKER MODAL -->
+<div class="modal" id="clickerModal">
+  <div class="dialog">
+    <button class="close" data-close>✕</button>
+    <h2>Быстрый заработок</h2>
+    <div class="hint">Лови кнопку — она плавно летает по полю, нажимать можно на ходу. Каждый клик: +<b id="tapValue">50</b>.</div>
+    <div class="arena" id="arena">
+      <div class="grid-lines"></div>
+      <div class="score">Баланс: <span id="arenaBalance">0</span></div>
+      <button class="clickbtn" id="clickBtn">💎</button>
+    </div>
+    <div class="clicker-actions">
+      <button class="btn green" id="openTapShop">⚡ Улучшения</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAP UPGRADE SHOP -->
+<div class="modal" id="tapShop">
+  <div class="dialog shop-dialog">
+    <button class="close" data-shop-close>✕</button>
+    <h2>Улучшения заработка</h2>
+    <div class="hint">Каждое улучшение повышает доход за нажатие. Цена улучшения — x20 от нового дохода.</div>
+    <div class="tap-current">Твой доход: <b id="tapCurrent">50</b> за клик</div>
+    <div class="shop-list" id="shopList"></div>
+    <button class="btn" id="tapShopClose">Закрыть</button>
+  </div>
+</div>
+
+<!-- CASE OPENING OVERLAY -->
+<div class="opener" id="opener">
+  <h2 id="openerTitle">Открываем кейс…</h2>
+  <div class="roulette">
+    <div class="marker"></div>
+    <div class="strip" id="strip"></div>
+  </div>
+  <div class="result" id="result">
+    <div class="card" id="resultCard">
+      <div class="pic" id="resultPic"></div>
+      <div class="nm" id="resultName">Предмет</div>
+      <div class="rr" id="resultRarity">Редкость</div>
+      <div class="vv" id="resultValue"></div>
+    </div>
+    <div class="row">
+      <button class="btn green" id="openAgain">Ещё раз</button>
+      <button class="btn" id="closeOpener">Забрать</button>
+    </div>
+  </div>
+</div>
+
+<!-- MULTI CASE OPENING OVERLAY -->
+<div class="opener" id="multiOpener">
+  <h2 id="multiTitle">Открываем кейсы…</h2>
+  <div class="multi-grid" id="multiGrid"></div>
+  <div class="multi-sum" id="multiSum"></div>
+  <div class="result" id="multiActions">
+    <div class="row">
+      <button class="btn green" id="multiAgain">Ещё раз</button>
+      <button class="btn" id="multiClose">Забрать</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM PICKER MODAL -->
+<div class="modal" id="pickModal">
+  <div class="dialog" style="width:min(640px,94vw)">
+    <button class="close" data-pick-close>✕</button>
+    <h2>Выбери предмет</h2>
+    <div class="hint">Этот предмет уйдёт в апгрейд.</div>
+    <div class="inv" id="pickList"></div>
+    <div class="empty" id="pickEmpty" style="padding:34px 0">Инвентарь пуст — открой кейс 🎁</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- UPGRADE SETTINGS MODAL -->
+<div class="modal" id="settingsModal">
+  <div class="dialog settings-dialog">
+    <button class="close" data-set-close>✕</button>
+    <h2>Настройки апгрейда</h2>
+
+    <div class="set-section">
+      <h3>Дизайн «круга» с шансами</h3>
+      <p>Вы можете выбрать различный дизайн для центрального круга с шансами:</p>
+      <label class="opt"><input type="radio" name="setCircle" value="v1"><div><b>v.1 Старый дизайн</b><span>Изначальная версия круга с шансами.</span></div></label>
+      <label class="opt"><input type="radio" name="setCircle" value="v2"><div><b>v.2 Новый дизайн</b><span>Колесо шансов в виде кубика. Только в этом дизайне доступна кастомизация стрелки.</span></div></label>
+    </div>
+
+    <div class="set-section" id="needleSection">
+      <h3>Тип стрелки</h3>
+      <p>Выберите внешний вид вращающейся стрелки, указывающей на шанс:</p>
+      <div class="needle-row">
+        <label class="needle-opt" style="--c:#ff9d3b"><input type="radio" name="setNeedle" value="#ff9d3b"><span class="arm"></span><span class="dot"></span></label>
+        <label class="needle-opt" style="--c:#ff4d4d"><input type="radio" name="setNeedle" value="#ff4d4d"><span class="arm"></span><span class="dot"></span></label>
+        <label class="needle-opt" style="--c:#ff6a00"><input type="radio" name="setNeedle" value="#ff6a00"><span class="arm"></span><span class="dot"></span></label>
+        <label class="needle-opt" style="--c:#22e06a"><input type="radio" name="setNeedle" value="#22e06a"><span class="arm"></span><span class="dot"></span></label>
+        <label class="needle-opt" style="--c:#46d98a"><input type="radio" name="setNeedle" value="#46d98a"><span class="arm"></span><span class="dot"></span></label>
+      </div>
+      <div class="settings-note" id="needleNote" style="display:none">Кастомизация стрелки доступна только в дизайне v.2.</div>
+    </div>
+
+    <div class="set-section">
+      <h3>Быстрый подбор</h3>
+      <p>Настройте кнопки для быстрого подбора по коэффициенту и по проценту:</p>
+      <div class="quick-edit">
+        <div class="qe-group">
+          <div class="qe-title">По коэффициенту</div>
+          <div class="qe-fields">
+            <label class="qe-field"><span>x</span><input type="number" id="qm0" min="1.1" max="100" step="0.1" value="2"></label>
+            <label class="qe-field"><span>x</span><input type="number" id="qm1" min="1.1" max="100" step="0.1" value="5"></label>
+            <label class="qe-field"><span>x</span><input type="number" id="qm2" min="1.1" max="100" step="0.1" value="10"></label>
+          </div>
+        </div>
+        <div class="qe-group">
+          <div class="qe-title">По проценту</div>
+          <div class="qe-fields">
+            <label class="qe-field"><input type="number" id="qp0" min="5" max="95" step="1" value="30"><span>%</span></label>
+            <label class="qe-field"><input type="number" id="qp1" min="5" max="95" step="1" value="50"><span>%</span></label>
+            <label class="qe-field"><input type="number" id="qp2" min="5" max="95" step="1" value="75"><span>%</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-section">
+      <h3>Тип прокрутки</h3>
+      <p>Выбор версии никак не влияет на шансы — это просто настройка анимации:</p>
+      <label class="opt"><input type="radio" name="setSpin" value="normal"><div><b>v.1 Обычная</b><span>Изначальная прокрутка. Предсказуемый и спокойный результат.</span></div></label>
+      <label class="opt"><input type="radio" name="setSpin" value="lucky"><div><b>v.2 Азартная</b><span>Более длительная и резкая анимация — до последнего не угадаешь, выиграл ты или нет.</span></div></label>
+    </div>
+
+    <div class="set-section">
+      <h3>Звук в апгрейде</h3>
+      <p>Включите или отключите звуковое сопровождение:</p>
+      <label class="opt"><input type="radio" name="setSound" value="on"><div><b>Включён</b><span>Звуковые эффекты прокрутки и результата.</span></div></label>
+      <label class="opt"><input type="radio" name="setSound" value="off"><div><b>Выключен</b><span>Полная тишина в режиме апгрейда.</span></div></label>
+    </div>
+
+    <button class="btn green settings-save" id="settingsSave">Сохранить и закрыть</button>
+  </div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const RAR = {
+  common:    {label:'Обычный',     color:'#5b6b82'},
+  uncommon:  {label:'Необычный',   color:'#4a90d9'},
+  rare:      {label:'Редкий',      color:'#9b59d0'},
+  epic:      {label:'Эпический',   color:'#e84393'},
+  legendary: {label:'Легендарный', color:'#f0a500'},
+};
+
+const SKINS = {
+  p250_sand_dune:        {n:'P250 | Sand Dune',              i:'images/p250_sand_dune.png'},
+  nova_predator:         {n:'Nova | Predator',               i:'images/nova_predator.png'},
+  galil_sage_spray:      {n:'Galil AR | Sage Spray',         i:'images/galil_sage_spray.png'},
+  ssg_blue_spruce:       {n:'SSG 08 | Blue Spruce',          i:'images/ssg_blue_spruce.png'},
+  famas_cyanospatter:    {n:'FAMAS | Cyanospatter',          i:'images/famas_cyanospatter.png'},
+  mac10_candy_apple:     {n:'MAC-10 | Candy Apple',          i:'images/mac10_candy_apple.png'},
+  ak_blue_laminate:      {n:'AK-47 | Blue Laminate',         i:'images/ak_blue_laminate.png'},
+  awp_worm_god:          {n:'AWP | Worm God',                i:'images/awp_worm_god.png'},
+  mp9_storm:             {n:'MP9 | Storm',                   i:'images/mp9_storm.png'},
+  mp7_neon_ply:          {n:'MP7 | Neon Ply',                i:'images/mp7_neon_ply.png'},
+  p90_neoqueen:          {n:'P90 | Neoqueen',                i:'images/p90_neoqueen.png'},
+  mac10_neon_rider:      {n:'MAC-10 | Neon Rider',           i:'images/mac10_neon_rider.png'},
+  usp_neonoir:           {n:'USP-S | Neo-Noir',              i:'images/usp_neonoir.png'},
+  ak_neon_revolution:    {n:'AK-47 | Neon Revolution',       i:'images/ak_neon_revolution.png'},
+  m4a4_cyber_security:   {n:'M4A4 | Cyber Security',         i:'images/m4a4_cyber_security.png'},
+  ak_head_shot:          {n:'AK-47 | Head Shot',             i:'images/ak_head_shot.png'},
+  deagle_code_red:       {n:'Desert Eagle | Code Red',       i:'images/deagle_code_red.png'},
+  awp_containment:       {n:'AWP | Containment Breach',      i:'images/awp_containment.png'},
+  m4a1s_nightmare:       {n:'M4A1-S | Nightmare',            i:'images/m4a1s_nightmare.png'},
+  awp_asiimov:           {n:'AWP | Asiimov',                 i:'images/awp_asiimov.png'},
+  m4a4_asiimov:          {n:'M4A4 | Asiimov',                i:'images/m4a4_asiimov.png'},
+  ak_vulcan:             {n:'AK-47 | Vulcan',                i:'images/ak_vulcan.png'},
+  usp_kill_confirmed:    {n:'USP-S | Kill Confirmed',        i:'images/usp_kill_confirmed.png'},
+  deagle_printstream:    {n:'Desert Eagle | Printstream',    i:'images/deagle_printstream.png'},
+  awp_neonoir:           {n:'AWP | Neo-Noir',                i:'images/awp_neonoir.png'},
+  glock_fade:            {n:'Glock-18 | Fade',               i:'images/glock_fade.png'},
+  karambit_doppler:      {n:'Karambit | Doppler',            i:'images/karambit_doppler.png'},
+  awp_dragon_lore:       {n:'AWP | Dragon Lore',             i:'images/awp_dragon_lore.png'},
+  ak_fire_serpent:       {n:'AK-47 | Fire Serpent',          i:'images/ak_fire_serpent.png'},
+  butterfly_fade:        {n:'Butterfly Knife | Fade',        i:'images/butterfly_fade.png'},
+  awp_medusa:            {n:'AWP | Medusa',                  i:'images/awp_medusa.png'},
+  m9_crimson_web:        {n:'M9 Bayonet | Crimson Web',      i:'images/m9_crimson_web.png'},
+  awp_gungnir:           {n:'AWP | Gungnir',                 i:'images/awp_gungnir.png'},
+  ak_wild_lotus:         {n:'AK-47 | Wild Lotus',            i:'images/ak_wild_lotus.png'},
+  karambit_case_hardened:{n:'Karambit | Case Hardened',      i:'images/karambit_case_hardened.png'},
+  gloves_pandora:        {n:"Sport Gloves | Pandora's Box",  i:'images/gloves_pandora.png'},
+  m9_gamma_doppler:      {n:'M9 Bayonet | Gamma Doppler',    i:'images/m9_gamma_doppler.png'},
+  glock_water_elemental: {n:"Glock-18 | Water Elemental", i:'images/glock_water_elemental.png'},
+  glock_vogue: {n:"Glock-18 | Vogue", i:'images/glock_vogue.png'},
+  usp_cortex: {n:"USP-S | Cortex", i:'images/usp_cortex.png'},
+  usp_traitor: {n:"USP-S | The Traitor", i:'images/usp_traitor.png'},
+  p250_see_ya_later: {n:"P250 | See Ya Later", i:'images/p250_see_ya_later.png'},
+  p250_cyber_shell: {n:"P250 | Cyber Shell", i:'images/p250_cyber_shell.png'},
+  deagle_ocean_drive: {n:"Desert Eagle | Ocean Drive", i:'images/deagle_ocean_drive.png'},
+  deagle_mecha: {n:"Desert Eagle | Mecha Industries", i:'images/deagle_mecha.png'},
+  fiveseven_fairy_tale: {n:"Five-SeveN | Fairy Tale", i:'images/fiveseven_fairy_tale.png'},
+  tec9_decimator: {n:"Tec-9 | Decimator", i:'images/tec9_decimator.png'},
+  cz75_xiangliu: {n:"CZ75-Auto | Xiangliu", i:'images/cz75_xiangliu.png'},
+  dual_melondrama: {n:"Dual Berettas | Melondrama", i:'images/dual_melondrama.png'},
+  r8_fade: {n:"R8 Revolver | Fade", i:'images/r8_fade.png'},
+  p2000_wicked_sick: {n:"P2000 | Wicked Sick", i:'images/p2000_wicked_sick.png'},
+  mac10_disco_tech: {n:"MAC-10 | Disco Tech", i:'images/mac10_disco_tech.png'},
+  mp9_food_chain: {n:"MP9 | Food Chain", i:'images/mp9_food_chain.png'},
+  ump_primal_saber: {n:"UMP-45 | Primal Saber", i:'images/ump_primal_saber.png'},
+  bizon_judgement: {n:"PP-Bizon | Judgement of Anubis", i:'images/bizon_judgement.png'},
+  mp7_bloodsport: {n:"MP7 | Bloodsport", i:'images/mp7_bloodsport.png'},
+  p90_asiimov: {n:"P90 | Asiimov", i:'images/p90_asiimov.png'},
+  ak_slate: {n:"AK-47 | Slate", i:'images/ak_slate.png'},
+  ak_redline: {n:"AK-47 | Redline", i:'images/ak_redline.png'},
+  ak_point_disarray: {n:"AK-47 | Point Disarray", i:'images/ak_point_disarray.png'},
+  ak_empress: {n:"AK-47 | The Empress", i:'images/ak_empress.png'},
+  m4a4_emperor: {n:"M4A4 | The Emperor", i:'images/m4a4_emperor.png'},
+  m4a1s_printstream: {n:"M4A1-S | Printstream", i:'images/m4a1s_printstream.png'},
+  m4a1s_player_two: {n:"M4A1-S | Player Two", i:'images/m4a1s_player_two.png'},
+  m4a1s_hyper_beast: {n:"M4A1-S | Hyper Beast", i:'images/m4a1s_hyper_beast.png'},
+  m4a4_desolate: {n:"M4A4 | Desolate Space", i:'images/m4a4_desolate.png'},
+  aug_akihabara: {n:"AUG | Akihabara Accept", i:'images/aug_akihabara.png'},
+  sg553_cyrex: {n:"SG 553 | Cyrex", i:'images/sg553_cyrex.png'},
+  galil_chromatic: {n:"Galil AR | Chromatic Aberration", i:'images/galil_chromatic.png'},
+  famas_commemoration: {n:"FAMAS | Commemoration", i:'images/famas_commemoration.png'},
+  ssg_blood_water: {n:"SSG 08 | Blood in the Water", i:'images/ssg_blood_water.png'},
+  ssg_dragonfire: {n:"SSG 08 | Dragonfire", i:'images/ssg_dragonfire.png'},
+  awp_atheris: {n:"AWP | Atheris", i:'images/awp_atheris.png'},
+  awp_mortis: {n:"AWP | Mortis", i:'images/awp_mortis.png'},
+  awp_wildfire: {n:"AWP | Wildfire", i:'images/awp_wildfire.png'},
+  awp_fever_dream: {n:"AWP | Fever Dream", i:'images/awp_fever_dream.png'},
+  scar20_bloodsport: {n:"SCAR-20 | Bloodsport", i:'images/scar20_bloodsport.png'},
+  g3sg1_flux: {n:"G3SG1 | Flux", i:'images/g3sg1_flux.png'},
+  knife_karambit_fade: {n:"★ Karambit | Fade", i:'images/knife_karambit_fade.png'},
+  knife_butterfly_doppler: {n:"★ Butterfly Knife | Doppler", i:'images/knife_butterfly_doppler.png'},
+  knife_m9_fade: {n:"★ M9 Bayonet | Fade", i:'images/knife_m9_fade.png'},
+  knife_talon_marble: {n:"★ Talon Knife | Marble Fade", i:'images/knife_talon_marble.png'},
+  gloves_vice: {n:"★ Sport Gloves | Vice", i:'images/gloves_vice.png'},
+  gloves_spearmint: {n:"★ Moto Gloves | Spearmint", i:'images/gloves_spearmint.png'},
+  gloves_king_snake: {n:"★ Driver Gloves | King Snake", i:'images/gloves_king_snake.png'},
+  gloves_crimson_kimono: {n:"★ Specialist Gloves | Crimson Kimono", i:'images/gloves_crimson_kimono.png'},
+  gloves_cobalt_skulls: {n:"★ Hand Wraps | Cobalt Skulls", i:'images/gloves_cobalt_skulls.png'},
+  gloves_amphibious: {n:"★ Sport Gloves | Amphibious", i:'images/gloves_amphibious.png'},
+  gloves_specialist_fade: {n:"★ Specialist Gloves | Fade", i:'images/gloves_specialist_fade.png'},
+};
+
+/* Пул каждого кейса: [ключ скина, редкость, ценность] + шансы редкостей */
+const CASES = [
+  {
+    id:"budget", name:"Бюджет", sub:"Для старта без риска", price:50, coverItem:'mac10_candy_apple',
+    cover:'linear-gradient(160deg,#3a2410,#0e1420)',
+    pool:[
+      ['p250_sand_dune','common',12,150],
+      ['nova_predator','common',18,150],
+      ['galil_sage_spray','common',25,150],
+      ['ssg_blue_spruce','uncommon',28,100],
+      ['mp9_storm','uncommon',35,100],
+      ['famas_cyanospatter','rare',55,125],
+      ['mac10_candy_apple','rare',75,125],
+      ['p250_cyber_shell','epic',125,80],
+      ['glock_water_elemental','legendary',400,20],
+    ],
+  },
+  {
+    id:"starter", name:"Стартовый", sub:"Дёшево и сердито", price:100, coverItem:'awp_worm_god',
+    cover:'linear-gradient(160deg,#1b2740,#0e1420)',
+    pool:[
+      ['p250_sand_dune','common',28,150],
+      ['nova_predator','common',35,150],
+      ['galil_sage_spray','common',42,150],
+      ['ssg_blue_spruce','uncommon',65,100],
+      ['famas_cyanospatter','uncommon',75,100],
+      ['mac10_candy_apple','rare',150,125],
+      ['ak_blue_laminate','rare',180,125],
+      ['deagle_code_red','epic',250,80],
+      ['awp_worm_god','legendary',450,20],
+    ],
+  },
+  {
+    id:"night", name:"Ночной", sub:"Тёмная сторона скинов", price:250, coverItem:'awp_neonoir',
+    cover:'linear-gradient(160deg,#241333,#0e1420)',
+    pool:[
+      ['p250_sand_dune','common',50,225],
+      ['mp9_storm','common',70,225],
+      ['ssg_blue_spruce','uncommon',130,100],
+      ['mp7_neon_ply','uncommon',170,100],
+      ['mac10_neon_rider','rare',300,125],
+      ['deagle_code_red','rare',420,125],
+      ['awp_containment','epic',800,80],
+      ['awp_neonoir','legendary',2000,20],
+    ],
+  },
+  {
+    id:"neon", name:"Неоновый", sub:"Светится в темноте", price:500, coverItem:'ak_neon_revolution',
+    cover:'linear-gradient(160deg,#123a2e,#0e1420)',
+    pool:[
+      ['mp9_storm','common',120,225],
+      ['galil_sage_spray','common',90,225],
+      ['mp7_neon_ply','uncommon',300,100],
+      ['p90_neoqueen','uncommon',400,100],
+      ['mac10_neon_rider','rare',600,250],
+      ['usp_neonoir','epic',1600,80],
+      ['ak_neon_revolution','legendary',4500,20],
+    ],
+  },
+  {
+    id:"pistols", name:"Пистолетный", sub:"Только пистолеты", price:750, coverItem:'deagle_ocean_drive',
+    cover:'linear-gradient(160deg,#2b1a12,#0e1420)',
+    pool:[
+      ['p250_sand_dune','common',150,225],
+      ['p2000_wicked_sick','common',220,225],
+      ['glock_vogue','uncommon',480,50],
+      ['usp_cortex','uncommon',620,50],
+      ['usp_traitor','uncommon',700,50],
+      ['tec9_decimator','uncommon',500,50],
+      ['fiveseven_fairy_tale','rare',900,50],
+      ['deagle_mecha','rare',1200,50],
+      ['dual_melondrama','rare',1350,50],
+      ['p250_see_ya_later','rare',1100,50],
+      ['cz75_xiangliu','rare',1000,50],
+      ['deagle_ocean_drive','epic',2000,40],
+      ['r8_fade','epic',2400,40],
+      ['deagle_printstream','legendary',5000,20],
+    ],
+  },
+  {
+    id:"smg", name:"Пистолеты-пулемёты", sub:"Скорость и напор", price:900, coverItem:'mac10_disco_tech',
+    cover:'linear-gradient(160deg,#14283a,#0e1420)',
+    pool:[
+      ['mp9_food_chain','common',350,225],
+      ['mac10_disco_tech','common',420,225],
+      ['ump_primal_saber','uncommon',650,100],
+      ['bizon_judgement','uncommon',700,100],
+      ['mp7_bloodsport','rare',1100,125],
+      ['p90_asiimov','rare',1200,125],
+      ['mac10_neon_rider','epic',2200,80],
+      ['p90_neoqueen','legendary',7000,20],
+    ],
+  },
+  {
+    id:"cyber", name:"Кибер", sub:"Для настоящих хакеров", price:1500, coverItem:'m4a1s_nightmare',
+    cover:'linear-gradient(160deg,#2a1740,#0e1420)',
+    pool:[
+      ['ssg_blue_spruce','common',300,225],
+      ['famas_cyanospatter','common',420,225],
+      ['m4a4_cyber_security','uncommon',1100,100],
+      ['ak_head_shot','uncommon',1400,100],
+      ['deagle_code_red','rare',2200,250],
+      ['awp_containment','epic',3800,80],
+      ['m4a1s_nightmare','legendary',11000,20],
+    ],
+  },
+  {
+    id:"sniper", name:"Снайперский", sub:"Один выстрел — один фраг", price:2500, coverItem:'awp_wildfire',
+    cover:'linear-gradient(160deg,#102a1e,#0e1420)',
+    pool:[
+      ['ssg_blue_spruce','common',600,150],
+      ['scar20_bloodsport','common',800,150],
+      ['g3sg1_flux','common',700,150],
+      ['awp_atheris','uncommon',1600,100],
+      ['awp_fever_dream','uncommon',1900,100],
+      ['awp_mortis','rare',3200,125],
+      ['ssg_dragonfire','rare',3600,125],
+      ['awp_asiimov','epic',5500,40],
+      ['ssg_blood_water','epic',7000,40],
+      ['awp_wildfire','legendary',22000,20],
+    ],
+  },
+  {
+    id:"rifle", name:"Штурмовой", sub:"Штурмовые винтовки", price:3500, coverItem:'ak_fire_serpent',
+    cover:'linear-gradient(160deg,#3a1515,#0e1420)',
+    pool:[
+      ['ak_slate','common',780,225],
+      ['galil_chromatic','common',980,225],
+      ['ak_redline','uncommon',2300,66],
+      ['famas_commemoration','uncommon',2500,66],
+      ['sg553_cyrex','uncommon',2600,68],
+      ['ak_point_disarray','rare',3900,83],
+      ['ak_blue_laminate','rare',4300,83],
+      ['aug_akihabara','rare',4500,84],
+      ['ak_vulcan','epic',8500,40],
+      ['ak_empress','epic',9500,40],
+      ['ak_fire_serpent','legendary',40000,20],
+    ],
+  },
+  {
+    id:"m4", name:"M4-Арсенал", sub:"Платформа M4", price:4500, coverItem:'m4a1s_printstream',
+    cover:'linear-gradient(160deg,#12283f,#0e1420)',
+    pool:[
+      ['m4a4_desolate','common',1200,225],
+      ['m4a4_cyber_security','common',1360,225],
+      ['m4a1s_hyper_beast','uncommon',3300,100],
+      ['m4a4_asiimov','uncommon',3600,100],
+      ['m4a4_emperor','rare',5200,125],
+      ['m4a1s_player_two','rare',5800,125],
+      ['m4a1s_printstream','epic',9500,80],
+      ['m4a1s_nightmare','legendary',52000,20],
+    ],
+  },
+  {
+    id:"premium", name:"Премиум", sub:"Только топовые дропы", price:5000, coverItem:'deagle_printstream',
+    cover:'linear-gradient(160deg,#3a2a10,#0e1420)',
+    pool:[
+      ['p250_sand_dune','common',1150,225],
+      ['nova_predator','common',1350,225],
+      ['ak_blue_laminate','uncommon',3600,100],
+      ['awp_worm_god','uncommon',4000,100],
+      ['awp_asiimov','rare',5800,83],
+      ['m4a4_asiimov','rare',6400,83],
+      ['awp_neonoir','rare',6700,84],
+      ['ak_vulcan','epic',11000,40],
+      ['usp_kill_confirmed','epic',13000,40],
+      ['deagle_printstream','legendary',60000,20],
+    ],
+  },
+  {
+    id:"legend", name:"Легенда", sub:"Шанс на невероятное", price:15000, coverItem:'awp_dragon_lore',
+    cover:'linear-gradient(160deg,#40101e,#0e1420)',
+    pool:[
+      ['mp9_storm','common',4000,225],
+      ['mac10_candy_apple','common',5000,225],
+      ['awp_containment','uncommon',8000,100],
+      ['m4a1s_nightmare','uncommon',10000,100],
+      ['ak_vulcan','rare',15000,125],
+      ['glock_fade','rare',18000,125],
+      ['karambit_doppler','epic',40000,40],
+      ['butterfly_fade','epic',50000,40],
+      ['awp_dragon_lore','legendary',200000,10],
+      ['ak_fire_serpent','legendary',150000,10],
+    ],
+  },
+  {
+    id:"dragon", name:"Дракон", sub:"Огонь и драконы", price:30000, coverItem:'awp_gungnir',
+    cover:'linear-gradient(160deg,#401010,#0e1420)',
+    pool:[
+      ['ssg_dragonfire','common',9000,225],
+      ['awp_wildfire','common',12000,225],
+      ['ak_fire_serpent','uncommon',18000,100],
+      ['awp_medusa','uncommon',22000,100],
+      ['awp_gungnir','rare',36000,250],
+      ['ak_wild_lotus','epic',75000,80],
+      ['awp_dragon_lore','legendary',350000,20],
+    ],
+  },
+  {
+    id:"gloves", name:"Перчатки", sub:"Только перчатки", price:35000, coverItem:'gloves_pandora',
+    cover:'linear-gradient(160deg,#2e2214,#0e1420)',
+    pool:[
+      ['gloves_king_snake','common',12000,225],
+      ['gloves_cobalt_skulls','common',15000,225],
+      ['gloves_crimson_kimono','uncommon',22000,100],
+      ['gloves_amphibious','uncommon',26000,100],
+      ['gloves_spearmint','rare',35000,125],
+      ['gloves_specialist_fade','rare',40000,125],
+      ['gloves_vice','epic',80000,80],
+      ['gloves_pandora','legendary',400000,20],
+    ],
+  },
+  {
+    id:"knives", name:"Ножи", sub:"Только ножи", price:50000, coverItem:'knife_karambit_fade',
+    cover:'linear-gradient(160deg,#1f1a2e,#0e1420)',
+    pool:[
+      ['knife_talon_marble','common',16000,225],
+      ['knife_butterfly_doppler','common',14000,225],
+      ['knife_karambit_fade','uncommon',28000,100],
+      ['knife_m9_fade','uncommon',32000,100],
+      ['butterfly_fade','rare',58000,125],
+      ['m9_crimson_web','rare',60000,125],
+      ['karambit_case_hardened','epic',140000,80],
+      ['m9_gamma_doppler','legendary',600000,20],
+    ],
+  },
+  {
+    id:"mega", name:"Мега-бокс", sub:"Максимум за открытие", price:75000, coverItem:'karambit_case_hardened',
+    cover:'linear-gradient(160deg,#102b40,#0e1420)',
+    pool:[
+      ['p90_neoqueen','common',17000,225],
+      ['mp7_neon_ply','common',16000,225],
+      ['ak_neon_revolution','uncommon',43000,100],
+      ['deagle_printstream','uncommon',47000,100],
+      ['awp_medusa','rare',90000,125],
+      ['m9_crimson_web','rare',100000,125],
+      ['awp_gungnir','epic',210000,40],
+      ['ak_wild_lotus','epic',230000,40],
+      ['karambit_case_hardened','legendary',700000,6],
+      ['gloves_pandora','legendary',900000,6],
+      ['m9_gamma_doppler','legendary',800000,8],
+    ],
+  },
+];
+
+const ALL_ITEMS = [];
+CASES.forEach(c => c.pool.forEach(([key, rarity, value]) => {
+  ALL_ITEMS.push({key, rarity, value, name:SKINS[key].n, img:SKINS[key].i});
+}));
+
+/* ---------- STATE ---------- */
+const LS = 'cas3r_state_v2';
+function uid(){ return Math.random().toString(36).slice(2, 8) + Date.now().toString(36); }
+
+function makeItem(key, rarity, value){
+  return {uid:uid(), key, rarity, value, name:SKINS[key].n, img:SKINS[key].i};
+}
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS));
+    if(s && typeof s.balance === 'number'){
+      s.inventory = (s.inventory || []).filter(it => it && SKINS[it.key]).map(it => ({
+        uid: it.uid || uid(), key: it.key, rarity: it.rarity, value: it.value,
+        name: SKINS[it.key].n, img: SKINS[it.key].i,
+      }));
+      s.settings = Object.assign({
+        spin: 'slow', sound: true, circle: 'v2', needle: '#22e06a',
+        quickMult: [2, 5, 10], quickPct: [30, 50, 75], spinType: 'normal',
+      }, s.settings || {});
+      if(s.settings.spin !== 'instant') s.settings.spin = 'slow';
+      if(s.settings.circle !== 'v1' && s.settings.circle !== 'v2') s.settings.circle = 'v2';
+      if(s.settings.spinType !== 'lucky') s.settings.spinType = 'normal';
+      if(typeof s.settings.sound !== 'boolean') s.settings.sound = true;
+      if(typeof s.settings.needle !== 'string') s.settings.needle = '#22e06a';
+      if(!Array.isArray(s.settings.quickMult) || s.settings.quickMult.length !== 3) s.settings.quickMult = [2, 5, 10];
+      if(!Array.isArray(s.settings.quickPct) || s.settings.quickPct.length !== 3) s.settings.quickPct = [30, 50, 75];
+      s.clickerLevel = Math.max(0, Math.min(5, parseInt(s.clickerLevel, 10) || 0));
+      return s;
+    }
+  }catch(e){}
+  try{
+    const old = JSON.parse(localStorage.getItem('cas3r_state_v1'));
+    if(old && typeof old.balance === 'number') return {balance: old.balance, inventory: [], settings: defaultSettings(), clickerLevel: 0};
+  }catch(e){}
+  return {balance: 5000, inventory: [], settings: defaultSettings(), clickerLevel: 0};
+}
+function defaultSettings(){
+  return {spin: 'slow', sound: true, circle: 'v2', needle: '#22e06a', quickMult: [2, 5, 10], quickPct: [30, 50, 75], spinType: 'normal'};
+}
+let state = load();
+function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
+
+/* ---------- HELPERS ---------- */
+const $ = s => document.querySelector(s);
+const COIN = '<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f0a500"/><circle cx="12" cy="12" r="7" fill="#ffcc4d"/></svg>';
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function rollCase(c){
+  const total = c.pool.reduce((a, p) => a + p[3], 0);
+  let x = Math.random() * total;
+  for(const p of c.pool){
+    if((x -= p[3]) <= 0) return makeItem(p[0], p[1], p[2]);
+  }
+  const p = c.pool[c.pool.length - 1];
+  return makeItem(p[0], p[1], p[2]);
+}
+function itemPic(it, cls){
+  if(it && it.img){
+    return `<div class="${cls || 'pic'}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>`;
+  }
+  return `<div class="${cls || 'pic'}"><div class="emoji">${(it && it.icon) || '💰'}</div></div>`;
+}
+function itemCard(it){
+  const r = RAR[it.rarity];
+  return `
+    ${itemPic(it)}
+    <div class="nm">${esc(it.name)}</div>
+    <div class="rr" style="color:${r.color}">${r.label}</div>
+    <div class="vv">${COIN}${fmt(it.value)}</div>
+    <div class="bar" style="background:${r.color}"></div>`;
+}
+function updateBalance(){
+  $('#balance').textContent = fmt(state.balance);
+  const ab = $('#arenaBalance');
+  if(ab) ab.textContent = fmt(state.balance);
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- NAV ---------- */
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const page = btn.dataset.page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    $('#page-' + page).classList.add('active');
+    if(page === 'inventory') renderInventory();
+    if(page === 'upgrade') renderUpgrader();
+  });
+});
+
+/* ---------- CASES GRID ---------- */
+function renderCases(){
+  const wrap = $('#cases'); wrap.innerHTML = '';
+  CASES.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'case';
+    el.innerHTML = `
+      <div class="cover" style="background:${c.cover}">
+        <img class="cover-img" src="${SKINS[c.coverItem].i}" alt="${esc(c.name)}" draggable="false">
+        <div class="shine"></div>
+      </div>
+      <div class="body">
+        <div class="name">${esc(c.name)}</div>
+        <div class="sub">${esc(c.sub)}</div>
+        <div class="row">
+          <div class="price">${COIN}${fmt(c.price)}</div>
+          <button class="open-btn">Открыть</button>
+        </div>
+      </div>`;
+    const btn = el.querySelector('.open-btn');
+    btn.addEventListener('click', e => { e.stopPropagation(); openCaseDetail(c); });
+    el.addEventListener('click', () => openCaseDetail(c));
+    wrap.appendChild(el);
+  });
+}
+function refreshButtons(){
+  document.querySelectorAll('.open-btn').forEach(b => {
+    b.disabled = false;
+    b.textContent = 'Смотреть';
+  });
+  updateDetailButton();
+}
+
+/* ---------- CASE DETAIL ---------- */
+let detailCase = null;
+let openQty = 1;
+
+function chanceTotal(c){
+  return c.pool.reduce((a, p) => a + p[3], 0);
+}
+function chanceFor(c, item){
+  return item[3] / chanceTotal(c) * 100;
+}
+function caseReturn(c){
+  const total = chanceTotal(c);
+  const ev = c.pool.reduce((a, p) => a + p[3] * p[2], 0) / total;
+  return ev / c.price * 100;
+}
+function fmtChance(p){
+  const v = p >= 10 ? p.toFixed(1) : p >= 1 ? p.toFixed(2) : p.toFixed(3);
+  return v.replace('.', ',') + '%';
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+}
+function renderQtySeg(){
+  document.querySelectorAll('#qtySeg button').forEach(b => {
+    b.classList.toggle('active', +b.dataset.qty === openQty);
+  });
+}
+function updateDetailButton(){
+  if(!detailCase) return;
+  const total = detailCase.price * openQty;
+  const b = $('#openCaseBtn');
+  if(!b) return;
+  b.textContent = (openQty > 1 ? 'Открыть ×' + openQty + ' · ' : 'Открыть за ') + fmt(total);
+  b.disabled = opening || state.balance < total;
+}
+function openCaseDetail(c){
+  if(opening) return;
+  detailCase = c;
+  $('#heroCover').style.background = c.cover;
+  $('#heroCover').innerHTML = `<img src="${SKINS[c.coverItem].i}" alt="${esc(c.name)}" draggable="false">`;
+  $('#heroName').textContent = c.name;
+  $('#heroSub').textContent = c.sub;
+  $('#heroPrice').innerHTML = COIN + fmt(c.price);
+  $('#dropsHint').textContent = 'Шансы на одно открытие · средний возврат ' + Math.round(caseReturn(c)) + '%';
+
+  const order = ['legendary', 'epic', 'rare', 'uncommon', 'common'];
+  let html = '';
+  order.forEach(rar => {
+    const items = c.pool.filter(p => p[1] === rar).sort((a, b) => b[2] - a[2]);
+    if(!items.length) return;
+    const r = RAR[rar];
+    items.forEach(p => {
+      const [key, , value] = p;
+      const each = chanceFor(c, p);
+      const s = SKINS[key];
+      html += `<div class="drop" style="--rc:${r.color}">
+        <div class="pic"><img src="${s.i}" alt="${esc(s.n)}" loading="lazy"></div>
+        <div>
+          <div class="dn">${esc(s.n)}</div>
+          <div class="dr" style="color:${r.color}">${r.label}</div>
+          <div class="dv">${COIN}${fmt(value)}</div>
+        </div>
+        <div class="ch"><b>${fmtChance(each)}</b><small>шанс</small></div>
+      </div>`;
+    });
+  });
+  $('#caseDrops').innerHTML = html;
+
+  renderQtySeg();
+  updateDetailButton();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === 'cases'));
+  showPage('page-case');
+  window.scrollTo(0, 0);
+}
+$('#backToCases').addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === 'cases'));
+  showPage('page-cases');
+  window.scrollTo(0, 0);
+});
+document.querySelectorAll('#qtySeg button').forEach(b => {
+  b.addEventListener('click', () => {
+    openQty = +b.dataset.qty;
+    renderQtySeg();
+    updateDetailButton();
+  });
+});
+$('#openCaseBtn').addEventListener('click', () => {
+  if(detailCase) startOpen(detailCase, openQty);
+});
+
+/* ---------- CASE OPENING ---------- */
+const strip = $('#strip');
+let opening = false, currentCase = null, currentWin = null;
+const SLOT_W = 130, GAP = 10, ADV = SLOT_W + GAP;
+const COUNT = 62, WIN_INDEX = 55;
+
+function startOpen(c, qty){
+  qty = qty || 1;
+  if(opening) return;
+  const total = c.price * qty;
+  if(state.balance < total){ toast('Недостаточно валюты'); return; }
+  if(qty > 1){ startMultiOpen(c, qty); return; }
+  state.balance -= c.price; save(); updateBalance(); refreshButtons();
+  opening = true; currentCase = c;
+
+  const slots = [];
+  for(let i = 0; i < COUNT; i++) slots.push(rollCase(c));
+  currentWin = rollCase(c);
+  slots[WIN_INDEX] = currentWin;
+
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateX(0px)';
+  strip.innerHTML = slots.map(it => {
+    const r = RAR[it.rarity];
+    return `<div class="slot" style="--rar:${r.color};border-bottom-color:${r.color}">
+      ${itemPic(it)}
+      <div class="nm">${esc(it.name)}</div>
+    </div>`;
+  }).join('');
+
+  $('#result').classList.remove('show');
+  $('#openerTitle').textContent = 'Открываем «' + c.name + '»…';
+  $('#opener').classList.add('open');
+
+  requestAnimationFrame(() => {
+    const viewport = strip.parentElement.clientWidth;
+    const jitter = (Math.random() * 2 - 1) * (SLOT_W / 2 - 18);
+    const target = viewport / 2 + jitter - (10 + WIN_INDEX * ADV + SLOT_W / 2);
+    strip.style.transition = 'transform 6.4s cubic-bezier(.10,.72,.16,1)';
+    strip.style.transform = `translateX(${target}px)`;
+  });
+
+  setTimeout(() => showResult(currentWin), 6650);
+}
+function showResult(it){
+  opening = false;
+  $('#openerTitle').textContent = 'Выпал предмет!';
+  const r = RAR[it.rarity];
+  $('#resultCard').style.setProperty('--rar', r.color);
+  $('#resultCard').style.borderTopColor = r.color;
+  $('#resultCard').style.boxShadow = `0 0 40px -6px ${r.color}`;
+  $('#resultPic').innerHTML = itemPic(it).replace(/^<div class="pic">|<\/div>$/g, '');
+  const rr = $('#resultRarity'); rr.textContent = r.label; rr.style.color = r.color;
+  $('#resultName').textContent = it.name;
+  $('#resultValue').innerHTML = COIN + fmt(it.value);
+  $('#result').classList.add('show');
+  state.inventory.unshift(it); save();
+}
+$('#openAgain').addEventListener('click', () => {
+  $('#opener').classList.remove('open');
+  const c = currentCase;
+  setTimeout(() => {
+    if(state.balance >= c.price) startOpen(c);
+    else { toast('Недостаточно валюты'); refreshButtons(); }
+  }, 120);
+});
+$('#closeOpener').addEventListener('click', () => {
+  $('#opener').classList.remove('open'); refreshButtons();
+});
+
+/* ---------- MULTI OPEN ---------- */
+let multiCase = null, multiQty = 1;
+
+function startMultiOpen(c, qty){
+  const total = c.price * qty;
+  if(opening) return;
+  if(state.balance < total){ toast('Недостаточно валюты'); return; }
+  state.balance -= total; save(); updateBalance(); refreshButtons();
+  opening = true;
+  multiCase = c; multiQty = qty;
+
+  const wins = Array.from({ length: qty }, () => rollCase(c));
+  const grid = $('#multiGrid');
+  grid.innerHTML = '';
+  $('#multiSum').innerHTML = '';
+  $('#multiActions').classList.remove('show');
+  $('#multiTitle').textContent = 'Открываем «' + c.name + '» ×' + qty + '…';
+  $('#multiOpener').classList.add('open');
+
+  const timers = [];
+  wins.forEach((it, i) => {
+    const el = document.createElement('div');
+    el.className = 'multi-card';
+    const first = pick(c.pool);
+    el.innerHTML = `
+      <div class="pic"><img src="${SKINS[first[0]].i}" alt="" draggable="false"></div>
+      <div class="nm">Открываем…</div>
+      <div class="rr" style="color:var(--muted)">???</div>
+      <div class="vv"></div>`;
+    grid.appendChild(el);
+
+    const img = el.querySelector('.pic img');
+    const flick = setInterval(() => {
+      const [k] = pick(c.pool);
+      img.src = SKINS[k].i;
+      const r = RAR[pick(Object.keys(RAR))];
+      el.style.setProperty('--rc', r.color);
+    }, 75);
+    timers.push(flick);
+
+    setTimeout(() => {
+      clearInterval(flick);
+      const r = RAR[it.rarity];
+      el.style.setProperty('--rc', r.color);
+      el.innerHTML = `
+        <div class="pic"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>
+        <div class="nm">${esc(it.name)}</div>
+        <div class="rr" style="color:${r.color}">${r.label}</div>
+        <div class="vv">${COIN}${fmt(it.value)}</div>`;
+      el.classList.add('reveal');
+    }, 750 + i * 260);
+  });
+
+  const finishTimer = setTimeout(() => {
+    state.inventory.unshift(...wins);
+    save();
+    const sum = wins.reduce((a, b) => a + b.value, 0);
+    $('#multiTitle').textContent = 'Выпало предметов: ' + qty;
+    $('#multiSum').innerHTML = COIN + 'Итого: ' + fmt(sum);
+    $('#multiActions').classList.add('show');
+    opening = false;
+    updateDetailButton();
+  }, 750 + (qty - 1) * 260 + 420);
+}
+
+$('#multiClose').addEventListener('click', () => {
+  $('#multiOpener').classList.remove('open');
+  refreshButtons();
+});
+$('#multiAgain').addEventListener('click', () => {
+  const c = multiCase, q = multiQty;
+  $('#multiOpener').classList.remove('open');
+  setTimeout(() => {
+    if(state.balance >= c.price * q) startMultiOpen(c, q);
+    else { toast('Недостаточно валюты'); refreshButtons(); }
+  }, 120);
+});
+
+/* ---------- INVENTORY ---------- */
+function renderInventory(){
+  const wrap = $('#inventory'); wrap.innerHTML = '';
+  const inv = state.inventory;
+  $('#invEmpty').style.display = inv.length ? 'none' : 'block';
+  inv.forEach(it => {
+    const el = document.createElement('div');
+    el.className = 'inv-item';
+    el.innerHTML = itemCard(it);
+    const sell = document.createElement('button');
+    sell.className = 'sell-btn';
+    sell.textContent = 'Продать · ' + fmt(it.value);
+    sell.addEventListener('click', () => sellItem(it.uid));
+    el.appendChild(sell);
+    wrap.appendChild(el);
+  });
+}
+
+function sellItem(id){
+  const idx = state.inventory.findIndex(it => it.uid === id);
+  if(idx < 0) return;
+  const [it] = state.inventory.splice(idx, 1);
+  state.balance += it.value;
+  stakeIds = stakeIds.filter(x => x !== id);
+  save(); updateBalance(); refreshButtons();
+  renderInventory();
+  updateUpgrade();
+  toast('Продано: ' + it.name + ' · +' + fmt(it.value));
+}
+
+/* ---------- CLICKER ---------- */
+const arena = $('#arena'), clickBtn = $('#clickBtn');
+const TAP_LEVELS = [50, 100, 200, 400, 750, 1000];
+
+function tapLevel(){ return Math.max(0, Math.min(5, state.clickerLevel | 0)); }
+function tapValue(){ return TAP_LEVELS[tapLevel()]; }
+function tapCost(lvl){ return TAP_LEVELS[lvl] * 20; }
+
+/* Плавное непрерывное движение по арене (отскок от стен) */
+const motion = { x: 0, y: 0, vx: 0, vy: 0, raf: 0, running: false, last: 0 };
+const MOTION_SPEED = 135; // px в секунду
+
+function placeBtn(){
+  const aw = arena.clientWidth, ah = arena.clientHeight;
+  const bw = clickBtn.offsetWidth || 66, bh = clickBtn.offsetHeight || 66;
+  motion.x = Math.max(0, (aw - bw) / 2);
+  motion.y = Math.max(0, (ah - bh) / 2);
+  const a = Math.random() * Math.PI * 2;
+  motion.vx = Math.cos(a) * MOTION_SPEED;
+  motion.vy = Math.sin(a) * MOTION_SPEED;
+  clickBtn.style.left = motion.x + 'px';
+  clickBtn.style.top = motion.y + 'px';
+}
+
+function startMotion(){
+  if(motion.running) return;
+  motion.running = true;
+  motion.last = performance.now();
+  motion.raf = requestAnimationFrame(stepMotion);
+}
+
+function stopMotion(){
+  motion.running = false;
+  cancelAnimationFrame(motion.raf);
+}
+
+function stepMotion(now){
+  if(!motion.running) return;
+  const dt = Math.min(0.05, (now - motion.last) / 1000);
+  motion.last = now;
+  const aw = arena.clientWidth, ah = arena.clientHeight;
+  const bw = clickBtn.offsetWidth || 66, bh = clickBtn.offsetHeight || 66;
+  const maxX = Math.max(0, aw - bw), maxY = Math.max(0, ah - bh);
+  motion.x += motion.vx * dt;
+  motion.y += motion.vy * dt;
+  if(motion.x < 0){ motion.x = 0; motion.vx = Math.abs(motion.vx); }
+  else if(motion.x > maxX){ motion.x = maxX; motion.vx = -Math.abs(motion.vx); }
+  if(motion.y < 0){ motion.y = 0; motion.vy = Math.abs(motion.vy); }
+  else if(motion.y > maxY){ motion.y = maxY; motion.vy = -Math.abs(motion.vy); }
+  clickBtn.style.left = motion.x + 'px';
+  clickBtn.style.top = motion.y + 'px';
+  motion.raf = requestAnimationFrame(stepMotion);
+}
+
+function kickMotion(){
+  // слегка меняем направление после попадания, но не телепортируем кнопку
+  const a = Math.atan2(motion.vy, motion.vx) + (Math.random() - 0.5) * 0.9;
+  motion.vx = Math.cos(a) * MOTION_SPEED;
+  motion.vy = Math.sin(a) * MOTION_SPEED;
+}
+
+function refreshTapUI(){
+  $('#tapValue').textContent = fmt(tapValue());
+  $('#tapCurrent').textContent = fmt(tapValue());
+}
+
+function renderTapShop(){
+  const lvl = tapLevel();
+  refreshTapUI();
+  const list = $('#shopList');
+  list.innerHTML = '';
+  for(let i = 1; i <= 5; i++){
+    const owned = i <= lvl;
+    const next = i === lvl + 1;
+    const cost = tapCost(i);
+    const el = document.createElement('div');
+    el.className = 'shop-item ' + (owned ? 'owned' : next ? 'next' : 'locked');
+    el.innerHTML = `
+      <div class="lvl">${i}</div>
+      <div class="si-main">
+        <div class="si-title">Уровень ${i}</div>
+        <div class="si-sub">Доход: <b>${fmt(TAP_LEVELS[i])}</b> за нажатие</div>
+      </div>
+      ${owned
+        ? '<div class="own-tag">✓ Куплено</div>'
+        : next
+          ? `<button class="buy"${state.balance < cost ? ' disabled' : ''}>${COIN}${fmt(cost)}</button>`
+          : '<div class="lock-tag">🔒</div>'}
+    `;
+    if(next){
+      el.querySelector('.buy').addEventListener('click', () => buyTapUpgrade(i));
+    }
+    list.appendChild(el);
+  }
+}
+
+function buyTapUpgrade(i){
+  if(i !== tapLevel() + 1) return;
+  const cost = tapCost(i);
+  if(state.balance < cost) return toast('Недостаточно средств');
+  state.balance -= cost;
+  state.clickerLevel = i;
+  save();
+  updateBalance();
+  refreshButtons();
+  renderTapShop();
+  toast('Улучшение куплено: +' + fmt(TAP_LEVELS[i]) + ' за клик');
+}
+
+clickBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const gain = tapValue();
+  state.balance += gain;
+  save();
+  updateBalance();
+  refreshButtons();
+  const g = document.createElement('div');
+  g.className = 'gain';
+  g.textContent = '+' + fmt(gain);
+  const rect = arena.getBoundingClientRect();
+  g.style.left = (e.clientX - rect.left) + 'px';
+  g.style.top = (e.clientY - rect.top) + 'px';
+  arena.appendChild(g);
+  setTimeout(() => g.remove(), 800);
+  kickMotion();
+});
+
+function openClicker(){
+  $('#clickerModal').classList.add('open');
+  refreshTapUI();
+  placeBtn();
+  startMotion();
+}
+function closeClicker(){
+  stopMotion();
+  $('#clickerModal').classList.remove('open');
+}
+
+$('#openClicker').addEventListener('click', openClicker);
+$('#openTapShop').addEventListener('click', () => {
+  stopMotion();
+  $('#clickerModal').classList.remove('open');
+  renderTapShop();
+  $('#tapShop').classList.add('open');
+});
+function closeTapShop(){
+  $('#tapShop').classList.remove('open');
+  openClicker();
+}
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.addEventListener('click', closeClicker);
+});
+document.querySelectorAll('[data-shop-close]').forEach(b => {
+  b.addEventListener('click', closeTapShop);
+});
+$('#tapShopClose').addEventListener('click', closeTapShop);
+$('#clickerModal').addEventListener('click', e => {
+  if(e.target.id === 'clickerModal') closeClicker();
+});
+$('#tapShop').addEventListener('click', e => {
+  if(e.target.id === 'tapShop') closeTapShop();
+});
+window.addEventListener('resize', () => {
+  if(!$('#clickerModal').classList.contains('open')) return;
+  const aw = arena.clientWidth, ah = arena.clientHeight;
+  const bw = clickBtn.offsetWidth || 66, bh = clickBtn.offsetHeight || 66;
+  motion.x = Math.min(motion.x, Math.max(0, aw - bw));
+  motion.y = Math.min(motion.y, Math.max(0, ah - bh));
+  clickBtn.style.left = motion.x + 'px';
+  clickBtn.style.top = motion.y + 'px';
+});
+
+refreshTapUI();
+
+/* ---------- UPGRADER ---------- */
+const needle = $('#needle');
+const spinBtn = $('#spinBtn');
+const SPIN_MS = 4200;
+const LUCKY_MS = 5600;
+
+let stakeIds = [];
+let targetKey = null;
+let addBalance = 0;
+let upgrading = false;
+let curChance = 0;
+
+const RANK = {common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4};
+const CATALOG = (() => {
+  const map = new Map();
+  ALL_ITEMS.forEach(it => {
+    const cur = map.get(it.key);
+    if(!cur || it.value > cur.value || (it.value === cur.value && RANK[it.rarity] > RANK[cur.rarity])) map.set(it.key, it);
+  });
+  return [...map.values()].sort((a, b) => a.value - b.value);
+})();
+
+/* ----- audio ----- */
+let audioCtx = null;
+function beep(freq, dur){
+  if(!state.settings.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(.07, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+/* ----- helpers ----- */
+function stakeItems(){ return state.inventory.filter(it => stakeIds.includes(it.uid)); }
+function stakeSum(){ return stakeItems().reduce((a, b) => a + b.value, 0); }
+function stakeTotal(){ return stakeSum() + addBalance; }
+function getTarget(){ return targetKey ? CATALOG.find(it => it.key === targetKey) : null; }
+function trimNum(v){ const n = Math.round(v * 10) / 10; return String(n).replace('.', ','); }
+
+/* ----- settings UI ----- */
+function applySettingsUI(){
+  const s = state.settings;
+  const g = $('#gauge');
+  g.classList.toggle('v1', s.circle === 'v1');
+  g.classList.toggle('v2', s.circle === 'v2');
+  g.style.setProperty('--nd', s.needle);
+  $('#upgSound').classList.toggle('on', !!s.sound);
+  $('#upgInstant').classList.toggle('on', s.spin === 'instant');
+  renderQuickBar();
+}
+
+function renderQuickBar(){
+  const bar = $('#quickBar');
+  if(!bar) return;
+  bar.innerHTML = '';
+  state.settings.quickMult.forEach(v => {
+    const b = document.createElement('button');
+    b.textContent = 'x' + trimNum(v);
+    b.title = 'Подобрать цель под коэффициент x' + trimNum(v);
+    b.addEventListener('click', () => pickTargetForMult(v));
+    bar.appendChild(b);
+  });
+  state.settings.quickPct.forEach(v => {
+    const b = document.createElement('button');
+    b.textContent = v + '%';
+    b.title = 'Подобрать цель под шанс ' + v + '%';
+    b.addEventListener('click', () => pickTargetForMult(100 / v));
+    bar.appendChild(b);
+  });
+  const d = document.createElement('button');
+  d.textContent = '🎲';
+  d.title = 'Случайная цель';
+  d.addEventListener('click', () => {
+    const total = stakeTotal();
+    const cands = CATALOG.filter(it => it.value > total);
+    if(!total) return toast('Сначала выберите предметы на апгрейд');
+    if(!cands.length) return toast('Нет предмета дороже ставки');
+    targetKey = pick(cands).key;
+    resetNeedle(); renderTargetPanel(); renderCatalog(); updateUpgrade();
+  });
+  bar.appendChild(d);
+}
+
+function pickTargetForMult(mult){
+  if(upgrading) return;
+  const total = stakeTotal();
+  if(total <= 0) return toast('Сначала выберите предметы на апгрейд');
+  const cands = CATALOG.filter(it => it.value > total);
+  if(!cands.length) return toast('Нет предмета дороже ставки');
+  const want = total * mult;
+  let best = cands[0], bd = Infinity;
+  cands.forEach(it => {
+    const d = Math.abs(Math.log(it.value / want));
+    if(d < bd){ bd = d; best = it; }
+  });
+  targetKey = best.key;
+  resetNeedle(); renderTargetPanel(); renderCatalog(); updateUpgrade();
+}
+
+/* ----- panels ----- */
+function renderStakePanel(){
+  const items = stakeItems();
+  const body = $('#stakeBody');
+  if(!items.length){
+    body.innerHTML = '<div class="panel-ph">Выберите предметы в списке «Мои предметы» ниже</div>';
+    return;
+  }
+  const cells = items.map(it => `
+    <div class="stake-cell">
+      <img src="${it.img}" alt="${esc(it.name)}" draggable="false">
+      <div class="sc-val">${fmt(it.value)}</div>
+    </div>`).join('');
+  body.innerHTML = `
+    <div class="stake-grid">${cells}</div>
+    <div class="stake-total">${COIN}${fmt(stakeSum())}${addBalance > 0 ? '<small>+ ' + fmt(addBalance) + ' с баланса</small>' : ''}</div>`;
+}
+
+function renderTargetPanel(){
+  const t = getTarget();
+  const body = $('#targetBody');
+  if(!t){
+    body.innerHTML = '<div class="panel-ph">Выберите оружие в каталоге ниже</div>';
+    return;
+  }
+  const r = RAR[t.rarity] || RAR.legendary;
+  body.innerHTML = `
+    <div class="target-card">
+      <div class="pic"><img src="${t.img}" alt="${esc(t.name)}" draggable="false"></div>
+      <div class="nm">${esc(t.name)}</div>
+      <div class="rr" style="color:${r.color}">${r.label}</div>
+      <div class="val">${COIN}${fmt(t.value)}</div>
+    </div>`;
+}
+
+function renderMyItems(){
+  const wrap = $('#myItems');
+  wrap.innerHTML = '';
+  $('#invCount').textContent = state.inventory.length;
+  $('#myEmpty').style.display = state.inventory.length ? 'none' : 'block';
+  state.inventory.forEach(it => {
+    const r = RAR[it.rarity] || RAR.common;
+    const el = document.createElement('div');
+    el.className = 'pitem' + (stakeIds.includes(it.uid) ? ' selected' : '');
+    el.style.setProperty('--rc', r.color);
+    el.innerHTML = `
+      <div class="pic">${it.img ? `<img src="${it.img}" alt="${esc(it.name)}" draggable="false">` : '<div class="emoji">💰</div>'}</div>
+      <div style="min-width:0">
+        <div class="pi-nm">${esc(it.name)}</div>
+        <div class="pi-sub" style="color:${r.color}">${r.label}</div>
+      </div>
+      <div class="pi-val">${COIN}${fmt(it.value)}</div>`;
+    el.addEventListener('click', () => toggleStake(it.uid));
+    wrap.appendChild(el);
+  });
+}
+
+function renderCatalog(){
+  const wrap = $('#catalog');
+  const q = $('#catSearch').value.trim().toLowerCase();
+  const mn = parseFloat($('#catMin').value);
+  const mx = parseFloat($('#catMax').value);
+  const list = CATALOG.filter(it =>
+    (!q || it.name.toLowerCase().includes(q)) &&
+    (isNaN(mn) || it.value >= mn) &&
+    (isNaN(mx) || it.value <= mx)
+  );
+  wrap.innerHTML = '';
+  $('#catEmpty').style.display = list.length ? 'none' : 'block';
+  list.forEach(it => {
+    const r = RAR[it.rarity] || RAR.legendary;
+    const el = document.createElement('div');
+    el.className = 'pitem' + (targetKey === it.key ? ' selected' : '');
+    el.style.setProperty('--rc', r.color);
+    el.innerHTML = `
+      <div class="pic"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>
+      <div style="min-width:0">
+        <div class="pi-nm">${esc(it.name)}</div>
+        <div class="pi-sub" style="color:${r.color}">${r.label}</div>
+      </div>
+      <div class="pi-val">${COIN}${fmt(it.value)}</div>`;
+    el.addEventListener('click', () => {
+      if(upgrading) return;
+      const total = stakeTotal();
+      if(total > 0 && it.value <= total) return toast('Цель должна быть дороже ставки');
+      targetKey = it.key;
+      resetNeedle(); renderTargetPanel(); renderCatalog(); updateUpgrade();
+    });
+    wrap.appendChild(el);
+  });
+}
+
+function toggleStake(id){
+  if(upgrading) return;
+  const i = stakeIds.indexOf(id);
+  if(i >= 0) stakeIds.splice(i, 1);
+  else {
+    if(stakeIds.length >= 6) return toast('Максимум 6 предметов в ставке');
+    stakeIds.push(id);
+  }
+  resetNeedle();
+  renderStakePanel(); renderMyItems(); updateUpgrade();
+}
+
+/* ----- gauge ----- */
+function setGauge(chance){
+  const pct = Math.max(0, Math.min(100, chance));
+  $('#gaugeRing').style.background =
+    `conic-gradient(from 0deg, rgba(34,224,106,.6) 0 ${pct}%, rgba(226,60,90,.5) ${pct}% 100%)`;
+  $('#chanceText').textContent = pct > 0 ? pct.toFixed(pct < 10 ? 1 : 0) + '%' : '—';
+}
+function resetNeedle(){
+  needle.style.transition = 'none';
+  needle.style.transform = 'rotate(0deg)';
+}
+
+/* ----- main update ----- */
+function updateUpgrade(){
+  const total = stakeTotal();
+  const t = getTarget();
+  const slider = $('#addBal');
+  const bal = Math.max(0, Math.floor(state.balance));
+
+  slider.max = String(bal);
+  if(addBalance > bal) addBalance = bal;
+  if(+slider.value !== addBalance) slider.value = String(addBalance);
+  slider.disabled = bal <= 0 || upgrading;
+  $('#addBalVal').textContent = fmt(addBalance);
+
+  if(upgrading) return;
+
+  if(!t || total <= 0 || t.value <= total){
+    curChance = 0;
+    setGauge(0);
+    spinBtn.disabled = true;
+    return;
+  }
+  curChance = Math.min(95, total / t.value * 100);
+  setGauge(curChance);
+  spinBtn.disabled = false;
+}
+
+function renderUpgrader(){ renderUpgrade(); }
+
+/* ----- events ----- */
+$('#addBal').addEventListener('input', e => {
+  if(upgrading){ e.target.value = String(addBalance); return; }
+  addBalance = Math.max(0, Math.floor(+e.target.value || 0));
+  resetNeedle();
+  renderStakePanel();
+  updateUpgrade();
+});
+['#catSearch', '#catMin', '#catMax'].forEach(sel => {
+  $(sel).addEventListener('input', renderCatalog);
+});
+
+/* ----- spin ----- */
+spinBtn.addEventListener('click', () => {
+  if(upgrading) return;
+  const items = stakeItems();
+  const t = getTarget();
+  const total = stakeTotal();
+  if(!items.length) return toast('Выберите хотя бы один предмет');
+  if(!t) return toast('Выберите предмет, который хотите получить');
+  if(t.value <= total) return toast('Цель должна быть дороже ставки');
+  if(state.balance < addBalance) return toast('Недостаточно баланса');
+
+  const chance = Math.min(95, total / t.value * 100);
+  const win = Math.random() * 100 < chance;
+  const lucky = state.settings.spinType === 'lucky';
+  const instant = state.settings.spin === 'instant';
+  const dur = lucky ? LUCKY_MS : SPIN_MS;
+
+  upgrading = true;
+  spinBtn.disabled = true;
+  spinBtn.innerHTML = '<span class="chev">⇈</span> Крутим…';
+  sliderDisable(true);
+  $('#gauge').classList.remove('win', 'lose');
+  beep(440, .07);
+
+  const greenEnd = chance * 3.6;
+  const angle = win
+    ? 2 + Math.random() * Math.max(2, greenEnd - 4)
+    : Math.min(358, greenEnd + 2 + Math.random() * Math.max(2, 356 - greenEnd));
+  const turns = lucky ? 2160 : 1080;
+
+  if(instant){
+    needle.style.transition = 'none';
+    needle.style.transform = `rotate(${angle}deg)`;
+  } else {
+    const ease = lucky ? 'cubic-bezier(.06,.62,.02,1)' : 'cubic-bezier(.15,.75,.15,1)';
+    needle.style.transition = `transform ${dur / 1000}s ${ease}`;
+    needle.style.transform = `rotate(${turns + angle}deg)`;
+  }
+
+  setTimeout(() => finishSpin(win, items, t), instant ? 140 : dur + 100);
+});
+
+function sliderDisable(on){
+  const s = $('#addBal');
+  if(s) s.disabled = on || state.balance <= 0;
+}
+
+function finishSpin(win, items, target){
+  const ids = items.map(i => i.uid);
+  state.inventory = state.inventory.filter(it => !ids.includes(it.uid));
+  if(addBalance > 0){
+    state.balance = Math.max(0, state.balance - addBalance);
+    addBalance = 0;
+  }
+  if(win){
+    const won = {
+      uid: uid(), key: target.key || null, rarity: target.rarity, value: target.value,
+      name: target.name, img: target.img || null, icon: target.icon || null,
+    };
+    state.inventory.unshift(won);
+    toast('Успех! ' + won.name + ' теперь в инвентаре');
+    $('#gauge').classList.add('win');
+    beep(880, .12); setTimeout(() => beep(1170, .12), 130);
+  } else {
+    toast('Не повезло — предметы сгорели');
+    $('#gauge').classList.add('lose');
+    beep(170, .25);
+  }
+  save();
+  stakeIds = [];
+  targetKey = null;
+  upgrading = false;
+  spinBtn.innerHTML = '<span class="chev">⇈</span> Прокать';
+  resetNeedle(); setGauge(0);
+  updateBalance(); refreshButtons();
+  renderUpgrade();
+}
+function renderUpgrade(){
+  applySettingsUI();
+  renderStakePanel();
+  renderTargetPanel();
+  renderMyItems();
+  renderCatalog();
+  updateUpgrade();
+}
+
+/* ----- top icons ----- */
+$('#upgInfo').addEventListener('click', () => {
+  toast('Соберите до 6 предметов, добавьте баланс и выберите цель. Шанс = ставка / цена цели.');
+});
+$('#upgSound').addEventListener('click', () => {
+  state.settings.sound = !state.settings.sound;
+  save(); applySettingsUI();
+  toast('Звук ' + (state.settings.sound ? 'включён' : 'выключен'));
+  if(state.settings.sound) beep(660, .08);
+});
+$('#upgInstant').addEventListener('click', () => {
+  if(upgrading) return;
+  state.settings.spin = state.settings.spin === 'instant' ? 'slow' : 'instant';
+  save(); applySettingsUI();
+  toast('Стрелка: ' + (state.settings.spin === 'instant' ? 'мгновенно' : 'долго'));
+});
+
+/* ----- settings modal ----- */
+function updateNeedleAvailability(){
+  const circ = document.querySelector('input[name=setCircle]:checked');
+  const v = circ ? circ.value : 'v2';
+  const row = document.querySelector('.needle-row');
+  row.style.opacity = v === 'v1' ? '.35' : '1';
+  row.style.pointerEvents = v === 'v1' ? 'none' : '';
+  $('#needleNote').style.display = v === 'v1' ? 'block' : 'none';
+}
+function openSettings(){
+  const s = state.settings;
+  document.querySelector(`input[name=setCircle][value="${s.circle}"]`).checked = true;
+  document.querySelector(`input[name=setNeedle][value="${s.needle}"]`).checked = true;
+  document.querySelector(`input[name=setSpin][value="${s.spinType}"]`).checked = true;
+  document.querySelector(`input[name=setSound][value="${s.sound ? 'on' : 'off'}"]`).checked = true;
+  s.quickMult.forEach((v, i) => { $('#qm' + i).value = trimNum(v); });
+  s.quickPct.forEach((v, i) => { $('#qp' + i).value = v; });
+  updateNeedleAvailability();
+  $('#settingsModal').classList.add('open');
+}
+document.querySelectorAll('input[name=setCircle]').forEach(r => r.addEventListener('change', updateNeedleAvailability));
+document.querySelectorAll('[data-set-close]').forEach(b => {
+  b.addEventListener('click', () => $('#settingsModal').classList.remove('open'));
+});
+$('#settingsModal').addEventListener('click', e => {
+  if(e.target.id === 'settingsModal') $('#settingsModal').classList.remove('open');
+});
+$('#upgGear').addEventListener('click', openSettings);
+
+$('#settingsSave').addEventListener('click', () => {
+  const s = state.settings;
+  const circ = document.querySelector('input[name=setCircle]:checked').value;
+  const nd = document.querySelector('input[name=setNeedle]:checked').value;
+  const sp = document.querySelector('input[name=setSpin]:checked').value;
+  const snd = document.querySelector('input[name=setSound]:checked').value === 'on';
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  s.circle = circ;
+  s.needle = nd;
+  s.spinType = sp;
+  s.sound = snd;
+  s.quickMult = [0, 1, 2].map(i => clamp(parseFloat($('#qm' + i).value) || [2, 5, 10][i], 1.1, 100));
+  s.quickPct = [0, 1, 2].map(i => clamp(parseFloat($('#qp' + i).value) || [30, 50, 75][i], 5, 95));
+  save();
+  applySettingsUI();
+  renderUpgrade();
+  $('#settingsModal').classList.remove('open');
+  toast('Настройки сохранены');
+});
+
+/* ---------- INIT ---------- */
+renderCases(); refreshButtons(); renderInventory(); updateBalance(); renderUpgrade();
+</script>
+</body>
+</html>
